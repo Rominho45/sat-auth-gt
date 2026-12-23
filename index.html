@@ -1,0 +1,946 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SAT Auth GT">
+<title>SAT Auth GT Premium</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+:root {
+  --bg:#080b12;
+  --card:#141c29;
+  --card2:#1a2636;
+  --blue:#38bdf8;
+  --cyan:#22d3ee;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --green:#34d399;
+  --red:#fb7185;
+}
+
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh;
+  padding-bottom:calc(95px + env(safe-area-inset-bottom));
+}
+
+header {
+  padding:calc(22px + env(safe-area-inset-top)) 20px 18px;
+  background:linear-gradient(145deg,#102b46,#091522 75%);
+  border-bottom:1px solid #24374c;
+}
+
+.header-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.brand {
+  font-size:24px;
+  font-weight:850;
+  letter-spacing:-1px;
+}
+
+.brand span {
+  color:var(--blue);
+}
+
+.subtitle {
+  font-size:11px;
+  color:#8da6bf;
+  letter-spacing:2px;
+  margin-top:5px;
+}
+
+.status {
+  background:#12382f;
+  color:var(--green);
+  border:1px solid #22644d;
+  border-radius:30px;
+  padding:7px 11px;
+  font-size:10px;
+  font-weight:800;
+}
+
+.search {
+  width:100%;
+  margin-top:23px;
+  padding:14px 16px;
+  background:#101b29;
+  border:1px solid #263b51;
+  border-radius:13px;
+  color:white;
+  font-size:16px;
+  outline:none;
+}
+
+.search:focus {
+  border-color:var(--blue);
+}
+
+main {
+  width:100%;
+  max-width:650px;
+  margin:auto;
+  padding:22px 17px;
+}
+
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:17px;
+}
+
+.section-title h2 {
+  font-size:17px;
+  margin:0;
+}
+
+.counter {
+  color:var(--blue);
+  font-size:12px;
+  font-weight:700;
+}
+
+.account {
+  background:linear-gradient(145deg,#182638,#111925);
+  border:1px solid #293b50;
+  border-radius:19px;
+  padding:18px;
+  margin-bottom:15px;
+  box-shadow:0 8px 25px #0005;
+}
+
+.account-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+
+.client-name {
+  font-size:15px;
+  font-weight:750;
+  overflow-wrap:anywhere;
+}
+
+.client-nit {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:5px;
+}
+</style>
+</head>
+
+.code-area {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:6px;
+}
+
+.code {
+  color:var(--blue);
+  font-size:clamp(28px,8vw,38px);
+  font-weight:850;
+  letter-spacing:3px;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+}
+
+.code.expiring {
+  color:var(--red);
+}
+
+.copy-btn {
+  background:#123c50;
+  color:#51d9ff;
+  border:1px solid #205b77;
+  border-radius:11px;
+  padding:11px 14px;
+  font-weight:800;
+}
+
+.code-label {
+  color:#8299b2;
+  font-size:10px;
+  letter-spacing:1.5px;
+  margin-top:23px;
+  font-weight:700;
+}
+
+.timer-row {
+  display:flex;
+  justify-content:space-between;
+  margin-top:13px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.progress {
+  height:5px;
+  background:#29384b;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:8px;
+}
+
+.progress-bar {
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  transition:width .3s linear;
+}
+
+.empty {
+  text-align:center;
+  padding:55px 20px;
+  color:var(--muted);
+  background:#ffffff05;
+  border:1px dashed #ffffff20;
+  border-radius:18px;
+}
+
+.empty-icon {
+  font-size:38px;
+  margin-bottom:12px;
+}
+
+.bottom-bar {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  padding:13px 16px calc(13px + env(safe-area-inset-bottom));
+  background:#080b12ed;
+  border-top:1px solid #ffffff15;
+  backdrop-filter:blur(18px);
+  z-index:10;
+}
+
+.btn {
+  flex:1;
+  max-width:240px;
+  border:0;
+  padding:15px 10px;
+  border-radius:13px;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.btn-primary {
+  color:#03131d;
+  background:linear-gradient(120deg,#38bdf8,#22d3ee);
+}
+
+.btn-secondary {
+  background:#202b3b;
+  border:1px solid #35475c;
+  color:white;
+}
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000d;
+  z-index:30;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal.active {
+  display:flex;
+}
+
+.modal-box {
+  background:#131e2d;
+  border:1px solid #33465c;
+  width:100%;
+  max-width:430px;
+  max-height:90dvh;
+  overflow:auto;
+  border-radius:20px;
+  padding:22px;
+}
+
+.modal-box h2 {
+  margin:0 0 20px;
+  font-size:19px;
+}
+
+.field {
+  margin-bottom:15px;
+}
+
+.field label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:7px;
+}
+
+.field input {
+  width:100%;
+  padding:14px;
+  background:#080f19;
+  border:1px solid #34465b;
+  border-radius:11px;
+  color:white;
+  font-size:16px;
+  outline:none;
+}
+
+.modal-actions {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.modal-actions .btn {
+  max-width:none;
+}
+
+.toast {
+  position:fixed;
+  top:calc(15px + env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--green);
+  color:#062b20;
+  padding:12px 19px;
+  border-radius:30px;
+  font-size:13px;
+  font-weight:800;
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+  z-index:100;
+}
+
+.toast.show {
+  opacity:1;
+}
+
+@media(min-width:600px) {
+  main {
+    padding:28px 24px;
+  }
+
+  header {
+    padding-left:max(22px,calc((100% - 610px)/2));
+    padding-right:max(22px,calc((100% - 610px)/2));
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="brand">SAT Auth <span>GT.</span></div>
+      <div class="subtitle">AUTENTICACIÓN DIGITAL</div>
+    </div>
+    <div class="status">● LOCAL</div>
+  </div>
+
+  <input
+    id="searchInput"
+    class="search"
+    type="search"
+    placeholder="⌕ Buscar contribuyente o NIT..."
+  >
+</header>
+
+<main>
+  <div class="section-title">
+    <h2>Mis contribuyentes</h2>
+    <span class="counter" id="accountCount">0 CUENTAS</span>
+  </div>
+
+  <div id="accountsList">
+    <div class="empty">
+      <div class="empty-icon">🛡️</div>
+      <strong>Bienvenido a SAT Auth GT</strong>
+      <p>Agrega tu primer contribuyente para comenzar.</p>
+    </div>
+  </div>
+</main>
+
+<div class="bottom-bar">
+  <button class="btn btn-primary" id="openAddBtn">
+    ＋ Agregar
+  </button>
+
+  <button class="btn btn-secondary" id="openBackupBtn">
+    ↗ Respaldos
+  </button>
+</div>
+
+<div class="modal" id="addModal">
+  <div class="modal-box">
+
+    <h2 id="modalTitle">Nuevo contribuyente</h2>
+
+    <div class="field">
+      <label>Nombre o razón social</label>
+      <input id="clientName" placeholder="Nombre del contribuyente">
+    </div>
+
+    <div class="field">
+      <label>NIT</label>
+      <input id="clientNit" placeholder="Número de NIT">
+    </div>
+
+    <div class="field">
+      <label>Clave secreta SAT</label>
+      <input
+        id="clientSecret"
+        type="password"
+        autocomplete="off"
+        placeholder="Clave secreta Base32"
+      >
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="closeAddBtn">
+        Cancelar
+      </button>
+
+      <button class="btn btn-primary" id="saveClientBtn">
+        Guardar
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal" id="backupModal">
+  <div class="modal-box">
+
+    <h2>Respaldos locales</h2>
+
+    <p style="color:#94a3b8;font-size:13px;line-height:1.6">
+      Exporta o importa una copia de tus contribuyentes.
+      Los archivos de respaldo contienen claves secretas.
+      Guárdalos en un lugar seguro.
+    </p>
+
+    <div style="display:grid;gap:12px;margin:22px 0">
+
+      <button class="btn btn-primary" id="exportBtn">
+        Exportar JSON
+      </button>
+
+      <label class="btn btn-secondary" style="text-align:center">
+        Importar JSON
+        <input
+          type="file"
+          id="importInput"
+          accept=".json,application/json"
+          hidden
+        >
+      </label>
+
+    </div>
+
+    <button
+      class="btn btn-secondary"
+      id="closeBackupBtn"
+      style="width:100%"
+    >
+      Cerrar
+    </button>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">Copiado</div>
+</body>
+</body>
+<script>
+const STORAGE_KEY = 'sat_auth_gt_accounts_v1';
+
+let accounts = [];
+let editingId = null;
+let toastTimeout;
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(STORAGE_KEY) || '[]'
+  );
+
+  accounts = Array.isArray(saved) ? saved.filter(a =>
+    a &&
+    typeof a.id === 'string' &&
+    typeof a.name === 'string' &&
+    typeof a.secret === 'string'
+  ) : [];
+
+} catch (error) {
+  accounts = [];
+}
+
+function saveAccounts() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(accounts)
+  );
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+
+  toast.textContent = message;
+  toast.classList.add('show');
+
+  clearTimeout(toastTimeout);
+
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2200);
+}
+
+function base32ToBytes(value) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+  const clean = value
+    .toUpperCase()
+    .replace(/[\s=-]/g, '')
+    .replace(/[^A-Z2-7]/g, '');
+
+  let bits = '';
+
+  for (const char of clean) {
+    const index = alphabet.indexOf(char);
+
+    if (index < 0) {
+      throw new Error('Clave Base32 inválida');
+    }
+
+    bits += index.toString(2).padStart(5, '0');
+  }
+
+  const bytes = [];
+
+  for (let i = 0; i + 8 <= bits.length; i += 8) {
+    bytes.push(
+      parseInt(bits.slice(i, i + 8), 2)
+    );
+  }
+
+  if (!bytes.length) {
+    throw new Error('Clave secreta inválida');
+  }
+
+  return new Uint8Array(bytes);
+}
+
+async function generateTOTP(secret) {
+  const keyBytes = base32ToBytes(secret);
+
+  const counter = Math.floor(Date.now() / 1000 / 30);
+
+  const counterBytes = new Uint8Array(8);
+
+  let number = counter;
+
+  for (let i = 7; i >= 0; i--) {
+    counterBytes[i] = number & 255;
+    number = Math.floor(number / 256);
+  }
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    keyBytes,
+    {
+      name: 'HMAC',
+      hash: 'SHA-1'
+    },
+    false,
+    ['sign']
+  );
+
+  const hmac = new Uint8Array(
+    await crypto.subtle.sign(
+      'HMAC',
+      key,
+      counterBytes
+    )
+  );
+
+  const offset = hmac[hmac.length - 1] & 15;
+
+  const binary =
+    ((hmac[offset] & 127) << 24) |
+    ((hmac[offset + 1] & 255) << 16) |
+    ((hmac[offset + 2] & 255) << 8) |
+    (hmac[offset + 3] & 255);
+
+  return String(binary % 1000000).padStart(6, '0');
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+<script>
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function openAddModal(account) {
+  editingId = account ? account.id : null;
+
+  document.getElementById('modalTitle').textContent =
+    account ? 'Editar contribuyente' : 'Nuevo contribuyente';
+
+  document.getElementById('clientName').value =
+    account?.name || '';
+
+  document.getElementById('clientNit').value =
+    account?.nit || '';
+
+  document.getElementById('clientSecret').value =
+    account?.secret || '';
+
+  openModal('addModal');
+}
+
+function renderAccounts() {
+  const query = document
+    .getElementById('searchInput')
+    .value.toLowerCase().trim();
+
+  const filtered = accounts.filter(a =>
+    a.name.toLowerCase().includes(query) ||
+    String(a.nit || '').toLowerCase().includes(query)
+  );
+
+  document.getElementById('accountCount').textContent =
+    accounts.length +
+    (accounts.length === 1 ? ' CUENTA' : ' CUENTAS');
+
+  const container = document.getElementById('accountsList');
+
+  if (!filtered.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🔎</div>
+        <strong>No se encontraron cuentas</strong>
+        <p>Prueba con otro nombre o NIT.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(a => `
+    <article class="account" data-id="${escapeHTML(a.id)}">
+      <div class="account-top">
+        <div style="min-width:0">
+          <div class="client-name">${escapeHTML(a.name)}</div>
+          <div class="client-nit">
+            NIT: ${escapeHTML(a.nit || 'No registrado')}
+          </div>
+        </div>
+
+        <div class="account-actions">
+          <button class="icon-btn" data-action="edit">✎</button>
+          <button class="icon-btn" data-action="delete">×</button>
+        </div>
+      </div>
+
+      <div class="code-label">CÓDIGO DE SEGURIDAD</div>
+
+      <div class="code-row">
+        <div class="code" data-code="${escapeHTML(a.id)}">
+          ------
+        </div>
+
+        <button class="copy-btn" data-action="copy">
+          COPIAR
+        </button>
+      </div>
+
+      <div class="timer-row">
+        <span>Renovación automática</span>
+        <span data-timer="${escapeHTML(a.id)}">30 segundos</span>
+      </div>
+
+      <div class="progress">
+        <div class="progress-bar"
+          data-progress="${escapeHTML(a.id)}">
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+async function updateCodes() {
+  const seconds = Math.floor(Date.now() / 1000);
+  const remaining = 30 - seconds % 30;
+  const percent = remaining / 30 * 100;
+
+  for (const a of accounts) {
+    try {
+      const code = await generateTOTP(a.secret);
+
+      const codeElement = document.querySelector(
+        `[data-code="${CSS.escape(a.id)}"]`
+      );
+
+      if (codeElement) {
+        codeElement.textContent =
+          code.slice(0, 3) + ' ' + code.slice(3);
+
+        codeElement.classList.toggle(
+          'expiring',
+          remaining <= 5
+        );
+      }
+    } catch {
+      const codeElement = document.querySelector(
+        `[data-code="${CSS.escape(a.id)}"]`
+      );
+
+      if (codeElement) codeElement.textContent = 'INVÁLIDO';
+    }
+
+    const timer = document.querySelector(
+      `[data-timer="${CSS.escape(a.id)}"]`
+    );
+
+    const progress = document.querySelector(
+      `[data-progress="${CSS.escape(a.id)}"]`
+    );
+
+    if (timer) {
+      timer.textContent = remaining + ' segundos';
+    }
+
+    if (progress) {
+      progress.style.width = percent + '%';
+    }
+  }
+}
+
+document.getElementById('openAddBtn').onclick =
+  () => openAddModal();
+
+document.getElementById('closeAddBtn').onclick =
+  () => closeModal('addModal');
+
+document.getElementById('openBackupBtn').onclick =
+  () => openModal('backupModal');
+
+document.getElementById('closeBackupBtn').onclick =
+  () => closeModal('backupModal');
+
+document.getElementById('searchInput').oninput =
+  renderAccounts;
+
+document.getElementById('saveClientBtn').onclick = () => {
+  const name = document.getElementById('clientName').value.trim();
+  const nit = document.getElementById('clientNit').value.trim();
+  const secret = document.getElementById('clientSecret')
+    .value.trim().replace(/\s/g, '');
+
+  if (!name || !secret) {
+    showToast('Completa el nombre y la clave');
+    return;
+  }
+
+  try {
+    base32ToBytes(secret);
+  } catch {
+    showToast('Clave secreta inválida');
+    return;
+  }
+
+  if (editingId) {
+    const account = accounts.find(a => a.id === editingId);
+
+    if (account) {
+      Object.assign(account, {name, nit, secret});
+    }
+  } else {
+    accounts.push({
+      id: crypto.randomUUID(),
+      name,
+      nit,
+      secret
+    });
+  }
+
+  try {
+    saveAccounts();
+  } catch {
+    showToast('Error al guardar');
+    return;
+  }
+
+  closeModal('addModal');
+  renderAccounts();
+  updateCodes();
+
+  showToast('Contribuyente guardado');
+};
+
+document.getElementById('accountsList').onclick =
+  async event => {
+    const button = event.target.closest('button[data-action]');
+
+    if (!button) return;
+
+    const card = button.closest('.account');
+
+    const account = accounts.find(
+      a => a.id === card?.dataset.id
+    );
+
+    if (!account) return;
+
+    if (button.dataset.action === 'edit') {
+      openAddModal(account);
+    }
+
+    if (button.dataset.action === 'delete') {
+      if (!confirm('¿Eliminar este contribuyente?')) return;
+
+      accounts = accounts.filter(a => a.id !== account.id);
+
+      saveAccounts();
+      renderAccounts();
+
+      showToast('Contribuyente eliminado');
+    }
+
+    if (button.dataset.action === 'copy') {
+      try {
+        const code = await generateTOTP(account.secret);
+
+        await navigator.clipboard.writeText(code);
+
+        showToast('Código copiado');
+      } catch {
+        showToast('No se pudo copiar');
+      }
+    }
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob(
+    [JSON.stringify(accounts, null, 2)],
+    {type:'application/json'}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'SAT-Auth-GT-respaldo.json';
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  showToast('Respaldo exportado');
+};
+
+document.getElementById('importInput').onchange =
+  async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+      const data = JSON.parse(await file.text());
+
+      if (!Array.isArray(data) || !data.every(a =>
+        a &&
+        typeof a.name === 'string' &&
+        typeof a.secret === 'string'
+      )) {
+        throw new Error('Formato inválido');
+      }
+
+      const imported = data.map(a => ({
+        id: crypto.randomUUID(),
+        name: a.name,
+        nit: String(a.nit || ''),
+        secret: a.secret
+      }));
+
+      imported.forEach(a => base32ToBytes(a.secret));
+
+      if (!confirm(`¿Importar ${imported.length} contribuyentes?`)) {
+        return;
+      }
+
+      accounts.push(...imported);
+
+      saveAccounts();
+      renderAccounts();
+      updateCodes();
+
+      showToast('Respaldo importado');
+
+    } catch {
+      showToast('Archivo inválido');
+    } finally {
+      event.target.value = '';
+    }
+};
+
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', event => {
+    if (event.target === modal) {
+      modal.classList.remove('active');
+    }
+  });
+});
+
+async function initialize() {
+  renderAccounts();
+  await updateCodes();
+
+  setInterval(updateCodes, 1000);
+}
+
+initialize();
+</script>
+</body>
+</html>
