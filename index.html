@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SAT Auth GT" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>SAT Auth GT</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #2563eb;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 80px);
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      padding: 18px 16px; position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .badge { font-size: 0.7rem; background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 99px; }
+    .search-box {
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: none;
+      background: rgba(15, 23, 42, 0.65); color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    .search-box::placeholder { color: #cbd5e1; }
+    .progress-wrap { height: 4px; background: rgba(255,255,255,0.15); width: 100%; position: absolute; bottom: 0; left: 0; }
+    .progress-bar { height: 100%; background: var(--accent); width: 100%; transition: width 0.25s linear; }
+    main { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .empty { text-align: center; color: var(--muted); padding: 48px 20px; line-height: 1.5; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .client-info { overflow: hidden; padding-right: 10px; }
+    .client-name { font-weight: 600; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .client-nit { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .code-area { display: flex; align-items: center; gap: 10px; }
+    .totp-code {
+      font-size: 1.55rem; font-weight: 700; letter-spacing: 2px; color: var(--accent);
+      font-variant-numeric: tabular-nums; cursor: pointer;
+    }
+    .totp-code.expiring { color: var(--danger); }
+    .btn-icon {
+      background: rgba(255,255,255,0.08); border: none; color: var(--muted);
+      width: 34px; height: 34px; border-radius: 8px; font-size: 1rem; cursor: pointer;
+    }
+    .fab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+      display: flex; gap: 10px; justify-content: center;
+    }
+    .btn {
+      flex: 1; max-width: 220px; padding: 12px; border-radius: 12px; border: none;
+      font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.active { display: flex; }
+    .modal-box {
+      background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
+      padding: 20px; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .modal-box h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
+      background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    video { width: 100%; border-radius: 10px; background: #000; max-height: 240px; object-fit: cover; }
+    .toast {
+      position: fixed; top: calc(env(safe-area-inset-top) + 16px); left: 50%; transform: translateX(-50%);
+      background: var(--success); color: #052e16; font-weight: 600; padding: 8px 18px;
+      border-radius: 99px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>SAT Auth GT</h1>
+      <span class="badge">100% Local</span>
+    </div>
+    <input type="search" id="searchInput" class="search-box" placeholder="Buscar por nombre o NIT..." />
+    <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+  </header>
+
+  <main id="accountsList"></main>
+
+  <div class="fab-bar">
+    <button class="btn btn-primary" id="openAddBtn">+ Agregar Cliente</button>
+    <button class="btn btn-secondary" id="openBackupBtn">Respaldo</button>
+  </div>
+
+  <div class="modal" id="addModal">
+    <div class="modal-box">
+      <h2>Nuevo Contribuyente</h2>
+      <div class="field">
+        <button type="button" class="btn btn-secondary" id="startScanBtn" style="width:100%; max-width:none;">📷 Escanear QR de la SAT</button>
+        <video id="qrVideo" playsinline style="display:none; margin-top:10px;"></video>
+        <canvas id="qrCanvas" hidden></canvas>
+      </div>
+      <div class="field">
+        <label>Nombre o Razón Social</label>
+        <input type="text" id="clientName" placeholder="Ej. Inversiones del Sur, S.A." />
+      </div>
+      <div class="field">
+        <label>NIT (opcional)</label>
+        <input type="text" id="clientNit" placeholder="Ej. 12345678" />
+      </div>
+      <div class="field">
+        <label>Clave Secreta (Base32)</label>
+        <input type="text" id="clientSecret" placeholder="Se llena al escanear QR o pega la clave" />
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-secondary" id="closeAddBtn">Cancelar</button>
+        <button class="btn btn-primary" id="saveClientBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="backupModal">
+    <div class="modal-box">
+      <h2>Respaldo Local</h2>
+      <p style="font-size:0.85rem; color:var(--muted); line-height:1.4;">
+        Tus datos viven únicamente en este teléfono. Exporta un archivo para guardar copia o pasarlo a otro dispositivo.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin:16px 0;">
+        <button class="btn btn-primary" id="exportBtn" style="max-width:none;">Exportar lista (.json)</button>
+        <label class="btn btn-secondary" style="max-width:none; text-align:center;">
+          Importar lista (.json)
+          <input type="file" id="importInput" accept=".json" hidden />
+        </label>
+      </div>
+      <button class="btn btn-secondary" id="closeBackupBtn" style="width:100%; max-width:none;">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Código copiado</div>
+
+  <script src="https://jsdelivr.net"></script>
+  <script src="app.js"></script>
+</body>
+</html>
